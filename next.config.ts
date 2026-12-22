@@ -8,8 +8,9 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/", destination: "/v2/index.html" },
         { source: "/alem-do-obvio", destination: "/v2/index.html" },
-        // Variação v3 (prévia, noindex): não altera "/" nem "/alem-do-obvio".
+        // Variações v3 e v4 (prévia, noindex): não alteram "/" nem "/alem-do-obvio".
         { source: "/v3", destination: "/v3/index.html" },
+        { source: "/v4", destination: "/v4/index.html" },
       ],
       afterFiles: [],
       fallback: [],
