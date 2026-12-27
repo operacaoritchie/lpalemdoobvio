@@ -3,9 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5VDBC9VJ');</script>
-<!-- End Google Tag Manager -->
+<!-- Consentimento (Consent Mode v2): tudo negado por padrão, ANTES do GTM. O GTM e o Pixel da Meta só carregam depois do aceite. -->
+<script>
+(function(w,d){
+  "use strict";
+  var CHAVE="ao_consent", MESES=6;
+  w.dataLayer=w.dataLayer||[];
+  function gtag(){ w.dataLayer.push(arguments); }
+  function pacote(v){ var s=v==="granted"?"granted":"denied"; return {ad_storage:s,analytics_storage:s,ad_user_data:s,ad_personalization:s}; }
+  var memoria=null, gtmCarregado=false;
+
+  gtag("consent","default",pacote("denied"));
+
+  function ler(){
+    try {
+      var bruto=w.localStorage.getItem(CHAVE);
+      if(bruto){
+        var r=JSON.parse(bruto);
+        if(r&&(r.v==="granted"||r.v==="denied")&&r.ate>Date.now()) return r.v;
+        w.localStorage.removeItem(CHAVE);
+      }
+    } catch(e){}
+    return memoria;
+  }
+  function gravar(v){
+    memoria=v;
+    try {
+      var ate=new Date(); ate.setMonth(ate.getMonth()+MESES);
+      w.localStorage.setItem(CHAVE,JSON.stringify({v:v,em:Date.now(),ate:ate.getTime()}));
+    } catch(e){}
+  }
+  // Mesmo snippet do GTM de antes (mesmo ID), agora chamado só depois do aceite.
+  function carregarGTM(){
+    if(gtmCarregado) return; gtmCarregado=true;
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(w,d,'script','dataLayer','GTM-5VDBC9VJ');
+  }
+  // Ao retirar o aceite, apaga os cookies de medição e de anúncios deste domínio.
+  function apagarCookies(){
+    var nomes=[], partes=w.location.hostname.split("."), dominios=[""], i;
+    (d.cookie?d.cookie.split(";"):[]).forEach(function(c){
+      var n=c.split("=")[0].trim();
+      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||/^_ga_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
+    });
+    for(i=0;i<partes.length-1;i++){ var dom=partes.slice(i).join("."); dominios.push("; domain="+dom,"; domain=."+dom); }
+    nomes.forEach(function(n){ dominios.forEach(function(dm){ d.cookie=n+"=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"+dm+"; SameSite=Lax"; }); });
+  }
+  function definir(v){
+    if(v!=="granted"&&v!=="denied") return;
+    var anterior=ler();
+    gravar(v);
+    gtag("consent","update",pacote(v));
+    if(v==="granted") carregarGTM();
+    else if(anterior==="granted"){ // já havia rastreadores nesta página: limpa e recarrega sem eles
+      try { if(w.fbq) w.fbq("consent","revoke"); } catch(e){}
+      apagarCookies();
+      w.location.reload();
+      return;
+    }
+    try { d.dispatchEvent(new CustomEvent("ao:consentimento",{detail:{estado:v}})); } catch(e){}
+  }
+
+  w.aoConsent={ estado:ler, definir:definir };
+  if(ler()==="granted"){ gtag("consent","update",pacote("granted")); carregarGTM(); }
+})(window,document);
+</script>
 <title>Além do Óbvio — Imersão com Dr. Ritchie</title>
 <meta name="description" content="Imersão presencial de três dias em Full Face com o Dr. Ritchie, com prática em pacientes reais. 26, 27 e 28 de fevereiro de 2027, em São Paulo. A técnica você aprende. A visão você desenvolve.">
 <meta name="theme-color" content="#050505">
@@ -282,6 +343,11 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;bac
 .rodape img{height:46px;width:auto;margin-bottom:22px}
 .rodape .assina{font-size:13.5px;color:var(--suave)}
 .rodape .legal p{font-size:13px;color:var(--suave);max-width:72ch}
+.rodape .legal-links a,.link-botao{color:var(--osso);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(237,230,216,.4)}
+.rodape .legal-links a:hover,.link-botao:hover{color:var(--ouro);text-decoration-color:var(--ouro)}
+.link-botao{font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.aceite a{color:var(--osso);text-decoration:underline;text-underline-offset:3px}
+.aceite a:hover{color:var(--ouro)}
 
 .barra{position:fixed;left:50%;bottom:20px;z-index:40;min-height:0;padding:7px 7px 7px 24px;font-size:14px;color:var(--tinta);background:#0E0D0A;box-shadow:inset 0 0 0 1px rgba(201,163,90,.5),0 20px 50px rgba(0,0,0,.6);transform:translate(-50%,160%);transition:transform .6s var(--ease),box-shadow .4s}
 .barra:hover{filter:none;box-shadow:inset 0 0 0 1px var(--ouro),0 20px 50px rgba(0,0,0,.6)}
@@ -747,6 +813,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
   </div>
   <div class="legal">
     <p>Os dados que você informa no formulário (nome, contato e informações profissionais) são usados apenas para o atendimento sobre a imersão, conforme a LGPD. Você pode pedir a exclusão a qualquer momento.</p>
+    <p class="legal-links"><a href="/politica-de-privacidade">Política de Privacidade</a><span aria-hidden="true"> · </span><button type="button" class="link-botao" data-ao-cookies>Preferências de cookies</button></p>
     <p>Os aprendizados e resultados variam conforme cada profissional. Este material não promete faturamento nem resultado clínico específico. Imagens de edições anteriores, usadas com autorização.</p>
   </div>
 </footer>
@@ -825,7 +892,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
         <div class="campo"><label for="f-insta">Instagram <em>(opcional)</em></label><input id="f-insta" name="instagram" type="text" placeholder="@seuperfil"></div>
         <div class="campo"><label for="f-registro">Registro profissional <em>(opcional)</em></label><input id="f-registro" name="registry" type="text" placeholder="CRO / CRM / CRBM"></div>
       </div>
-      <label class="aceite"><input type="checkbox" id="f-aceite" required><span>Aceito receber contato da equipe do Dr. Ritchie pelo WhatsApp sobre o Além do Óbvio.</span></label>
+      <label class="aceite"><input type="checkbox" id="f-aceite" required><span>Aceito receber contato da equipe do Dr. Ritchie pelo WhatsApp sobre o Além do Óbvio. Veja a <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
     </section>
 
     <div class="form-nav">
@@ -890,21 +957,32 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
     rastreio.angulo = chave;
   })();
 
-  (function(f, b, e, v){
-    if (f.fbq) return;
-    var n = f.fbq = function(){ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
-    if (!f._fbq) f._fbq = n;
-    n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
-    var t = b.createElement(e); t.async = true; t.src = v;
-    var s0 = b.getElementsByTagName(e)[0]; s0.parentNode.insertBefore(t, s0);
-  })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
   var idPagina = "pv-" + hex(12);
-  try {
-    window.fbq("init", PIXEL_ID);
-    var pv = { content_name: "Além do Óbvio", content_category: "Imersão presencial", page_url: window.location.href, referrer: document.referrer || undefined };
-    for (var kr in rastreio) pv[kr] = rastreio[kr];
-    window.fbq("track", "PageView", pv, { eventID: idPagina });
-  } catch (e) {}
+  var pixelIniciado = false;
+  // O Pixel da Meta só carrega depois do aceite de cookies (aoConsent, definido no <head>).
+  // Sem aceite, window.fbq não existe e as chamadas de evento abaixo ficam dentro de try/catch.
+  function iniciarPixel(){
+    if (pixelIniciado) return;
+    pixelIniciado = true;
+    (function(f, b, e, v){
+      if (f.fbq) return;
+      var n = f.fbq = function(){ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n;
+      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+      var t = b.createElement(e); t.async = true; t.src = v;
+      var s0 = b.getElementsByTagName(e)[0]; s0.parentNode.insertBefore(t, s0);
+    })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    try {
+      window.fbq("init", PIXEL_ID);
+      var pv = { content_name: "Além do Óbvio", content_category: "Imersão presencial", page_url: window.location.href, referrer: document.referrer || undefined };
+      for (var kr in rastreio) pv[kr] = rastreio[kr];
+      window.fbq("track", "PageView", pv, { eventID: idPagina });
+    } catch (e) {}
+  }
+  if (window.aoConsent && window.aoConsent.estado() === "granted") iniciarPixel();
+  document.addEventListener("ao:consentimento", function(ev){
+    if (ev.detail && ev.detail.estado === "granted") iniciarPixel();
+  });
   function camada(evento, extra){
     if (!window.dataLayer) return;
     var o = { event: evento }, k;
@@ -1303,6 +1381,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
   });
 })();
 </script>
+<script src="/v2/consent.js" defer></script>
 <script src="/v2/sites-incriveis.js" defer></script>
 </body>
 </html>

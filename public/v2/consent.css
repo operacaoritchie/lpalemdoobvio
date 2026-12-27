@@ -1,0 +1,78 @@
+/* Aviso de cookies do Além do Óbvio.
+   Usa as variáveis da página (--m, --texto) com valores de reserva, para funcionar também na política. */
+
+.ao-cookies {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 16px var(--m, clamp(20px, 4.4vw, 72px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  background: #0F0E0C;
+  color: #EDE6D8;
+  border-top: 1px solid rgba(237, 230, 216, .22);
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, .45);
+  font-family: var(--texto, "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif);
+  transform: translateY(100%);
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+}
+.ao-cookies[hidden] { display: none; }
+.ao-cookies.ao-visivel { transform: none; }
+
+.ao-cookies__texto { flex: 1 1 420px; max-width: 78ch; }
+.ao-cookies__titulo { margin: 0 0 4px; font-size: 14px; font-weight: 600; letter-spacing: .01em; line-height: 1.3; }
+.ao-cookies__desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: #C9C0B0; }
+.ao-cookies__desc a { color: #D9BC7C; text-decoration: underline; text-underline-offset: 3px; }
+.ao-cookies__desc a:hover { color: #EDE6D8; }
+
+.ao-cookies__acoes { display: flex; flex: 0 0 auto; gap: 10px; }
+.ao-cookies__btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid #EDE6D8;
+  background: transparent;
+  color: #EDE6D8;
+  cursor: pointer;
+  transition: background .3s, filter .3s;
+}
+.ao-cookies__btn:hover { background: rgba(237, 230, 216, .1); }
+.ao-cookies__btn--aceitar {
+  border-color: #C9A35A;
+  background: linear-gradient(180deg, #D9BC7C, #C9A35A 48%, #B8924A);
+  color: #15110A;
+}
+.ao-cookies__btn--aceitar:hover { background: linear-gradient(180deg, #D9BC7C, #C9A35A 48%, #B8924A); filter: brightness(1.07); }
+.ao-cookies__btn:focus-visible,
+.ao-cookies__desc a:focus-visible { outline: 2px solid #C9A35A; outline-offset: 3px; }
+
+/* A barra fixa de "Quero participar da seleção" sobe junto, para não ficar embaixo do aviso. */
+html.ao-cookies-aberto .barra { bottom: calc(20px + var(--ao-cookie-h, 0px)); transition: transform .6s var(--ease), box-shadow .4s, bottom .45s var(--ease); }
+@media (max-width: 860px) { html.ao-cookies-aberto .barra { bottom: calc(14px + var(--ao-cookie-h, 0px)); } }
+
+@media (max-width: 640px) {
+  .ao-cookies { padding-top: 12px; gap: 10px; }
+  /* No celular o título sai da vista, mas continua nomeando o diálogo para leitor de tela. */
+  .ao-cookies__titulo { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ao-cookies__desc { font-size: 12.5px; line-height: 1.5; }
+  .ao-cookies__acoes { width: 100%; }
+  .ao-cookies__btn { flex: 1 1 0; padding: 8px 10px; font-size: 13px; text-wrap: balance; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ao-cookies, html.ao-cookies-aberto .barra { transition: none; }
+}
+
+/* Texto só para leitor de tela (aviso de que a escolha foi salva). */
+.ao-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

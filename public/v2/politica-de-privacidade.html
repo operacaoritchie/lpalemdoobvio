@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Consentimento (Consent Mode v2): tudo negado por padrão, ANTES do GTM. O GTM e o Pixel da Meta só carregam depois do aceite. -->
+<script>
+(function(w,d){
+  "use strict";
+  var CHAVE="ao_consent", MESES=6;
+  w.dataLayer=w.dataLayer||[];
+  function gtag(){ w.dataLayer.push(arguments); }
+  function pacote(v){ var s=v==="granted"?"granted":"denied"; return {ad_storage:s,analytics_storage:s,ad_user_data:s,ad_personalization:s}; }
+  var memoria=null, gtmCarregado=false;
+
+  gtag("consent","default",pacote("denied"));
+
+  function ler(){
+    try {
+      var bruto=w.localStorage.getItem(CHAVE);
+      if(bruto){
+        var r=JSON.parse(bruto);
+        if(r&&(r.v==="granted"||r.v==="denied")&&r.ate>Date.now()) return r.v;
+        w.localStorage.removeItem(CHAVE);
+      }
+    } catch(e){}
+    return memoria;
+  }
+  function gravar(v){
+    memoria=v;
+    try {
+      var ate=new Date(); ate.setMonth(ate.getMonth()+MESES);
+      w.localStorage.setItem(CHAVE,JSON.stringify({v:v,em:Date.now(),ate:ate.getTime()}));
+    } catch(e){}
+  }
+  // Mesmo snippet do GTM de antes (mesmo ID), agora chamado só depois do aceite.
+  function carregarGTM(){
+    if(gtmCarregado) return; gtmCarregado=true;
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(w,d,'script','dataLayer','GTM-5VDBC9VJ');
+  }
+  // Ao retirar o aceite, apaga os cookies de medição e de anúncios deste domínio.
+  function apagarCookies(){
+    var nomes=[], partes=w.location.hostname.split("."), dominios=[""], i;
+    (d.cookie?d.cookie.split(";"):[]).forEach(function(c){
+      var n=c.split("=")[0].trim();
+      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||/^_ga_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
+    });
+    for(i=0;i<partes.length-1;i++){ var dom=partes.slice(i).join("."); dominios.push("; domain="+dom,"; domain=."+dom); }
+    nomes.forEach(function(n){ dominios.forEach(function(dm){ d.cookie=n+"=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"+dm+"; SameSite=Lax"; }); });
+  }
+  function definir(v){
+    if(v!=="granted"&&v!=="denied") return;
+    var anterior=ler();
+    gravar(v);
+    gtag("consent","update",pacote(v));
+    if(v==="granted") carregarGTM();
+    else if(anterior==="granted"){ // já havia rastreadores nesta página: limpa e recarrega sem eles
+      try { if(w.fbq) w.fbq("consent","revoke"); } catch(e){}
+      apagarCookies();
+      w.location.reload();
+      return;
+    }
+    try { d.dispatchEvent(new CustomEvent("ao:consentimento",{detail:{estado:v}})); } catch(e){}
+  }
+
+  w.aoConsent={ estado:ler, definir:definir };
+  if(ler()==="granted"){ gtag("consent","update",pacote("granted")); carregarGTM(); }
+})(window,document);
+</script>
+<title>Política de Privacidade — Além do Óbvio</title>
+<meta name="description" content="Como o Além do Óbvio trata os seus dados pessoais: o que coletamos, para que usamos, com quem compartilhamos, por quanto tempo guardamos, cookies e os seus direitos pela LGPD.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/v2/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Política de Privacidade — Além do Óbvio">
+<meta property="og:description" content="Como tratamos os seus dados pessoais, cookies e os seus direitos pela LGPD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --preto:#050505; --superficie:#0F0E0C; --osso:#EDE6D8; --tinta:#EDE6D8; --suave:#A39A8B;
+  --ouro:#C9A35A; --linha:rgba(237,230,216,.14);
+  --display:"EB Garamond","Garamond",Georgia,serif;
+  --texto:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --m:clamp(20px,4.4vw,72px);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{background:var(--preto);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--preto);color:var(--tinta);font-family:var(--texto);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--ouro);text-underline-offset:3px}
+a:hover{color:var(--osso)}
+a:focus-visible,button:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+::selection{background:var(--ouro);color:var(--preto)}
+p{margin:0 0 1em}
+.pular{position:absolute;left:12px;top:-60px;z-index:80;background:var(--ouro);color:#15110A;padding:10px 16px;border-radius:999px;font-weight:600;text-decoration:none}
+.pular:focus{top:12px}
+
+.cabeca{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--m);border-bottom:1px solid var(--linha)}
+.cabeca img{height:34px;width:auto;display:block}
+.cabeca a.voltar{font-size:14px;font-weight:500;color:var(--osso);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.cabeca a.voltar:hover{color:var(--ouro)}
+
+main{padding:clamp(40px,7vw,96px) var(--m) clamp(64px,9vw,120px)}
+.conteudo{max-width:76ch;margin:0 auto}
+.rotulo{font-family:var(--display);font-style:italic;font-size:clamp(19px,1.5vw,23px);color:var(--suave);margin:0 0 14px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.04;margin-bottom:22px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.12;margin:64px 0 18px;scroll-margin-top:24px}
+h3{font-size:clamp(21px,2vw,25px);line-height:1.25;margin:34px 0 10px}
+.intro{font-size:19px;color:var(--osso)}
+.atualizado{font-size:14px;color:var(--suave)}
+ul,ol{margin:0 0 1.2em;padding-left:1.3em}
+li{margin-bottom:.45em}
+li::marker{color:var(--ouro)}
+strong{font-weight:600}
+.suave{color:var(--suave)}
+.nota{font-size:14.5px;color:var(--suave)}
+
+.indice{margin:34px 0 0;padding:22px 26px;border:1px solid var(--linha);background:var(--superficie)}
+.indice p{font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave);margin-bottom:10px}
+.indice ol{margin:0;padding-left:1.4em;columns:2;column-gap:36px;font-size:15.5px}
+.indice li{break-inside:avoid;margin-bottom:.3em}
+.indice a{color:var(--osso);text-decoration:none}
+.indice a:hover{color:var(--ouro);text-decoration:underline}
+
+.ficha{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:10px 28px;margin:0 0 1.4em;padding:22px 26px;border:1px solid var(--linha);background:var(--superficie)}
+.ficha dt{font-size:14px;color:var(--suave)}
+.ficha dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+
+.tabela{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--linha);background:var(--superficie)}
+.tabela table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px;line-height:1.5}
+.tabela caption{text-align:left;padding:14px 16px 4px;font-size:14px;color:var(--suave)}
+.tabela th,.tabela td{text-align:left;vertical-align:top;padding:12px 16px;border-top:1px solid var(--linha)}
+.tabela thead th{border-top:0;background:rgba(237,230,216,.06);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave);white-space:nowrap}
+.tabela tbody th{font-weight:600;color:var(--osso)}
+.tabela code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:var(--osso);overflow-wrap:anywhere}
+
+mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;border-radius:3px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.botoes{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 0}
+.botao{font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:10px 24px;border-radius:999px;border:1px solid var(--osso);background:transparent;color:var(--osso);cursor:pointer;transition:background .3s,color .3s}
+.botao:hover{background:rgba(237,230,216,.1)}
+
+.rodape{padding:36px var(--m) 56px;border-top:1px solid var(--linha);font-size:14px;color:var(--suave);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
+.rodape a,.rodape .link-botao{color:var(--osso);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(237,230,216,.4)}
+.rodape a:hover,.rodape .link-botao:hover{color:var(--ouro);text-decoration-color:var(--ouro)}
+.link-botao{font:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+@media (max-width:720px){
+  body{font-size:16.5px}
+  .indice ol{columns:1}
+  .ficha{grid-template-columns:1fr;gap:2px}
+  .ficha dd{margin-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="cabeca">
+  <a href="/" aria-label="Voltar para a página do Além do Óbvio"><img src="/v2/img/logo-dr-ritchie.png" alt="Dr. Ritchie, A Verdadeira Harmonia" width="900" height="180"></a>
+  <a class="voltar" href="/">← Voltar para a página</a>
+</header>
+
+<main id="conteudo">
+<article class="conteudo">
+  <p class="rotulo">Além do Óbvio</p>
+  <h1>Política de Privacidade</h1>
+  <p class="intro">Aqui explicamos, de forma direta, como tratamos os seus dados pessoais quando você visita a página do Além do Óbvio, preenche o formulário de seleção ou conversa com a nossa equipe pelo WhatsApp. Seguimos a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).</p>
+  <p class="atualizado">Última atualização: <time datetime="2026-12-27">27 de dezembro de 2026</time>.</p>
+
+  <nav class="indice" aria-label="Índice da política">
+    <p>Nesta página</p>
+    <ol>
+      <li><a href="#controlador">Quem é o controlador</a></li>
+      <li><a href="#dados">Quais dados coletamos</a></li>
+      <li><a href="#finalidades">Para que usamos e base legal</a></li>
+      <li><a href="#compartilhamento">Com quem compartilhamos</a></li>
+      <li><a href="#retencao">Por quanto tempo guardamos</a></li>
+      <li><a href="#cookies">Cookies e armazenamento</a></li>
+      <li><a href="#direitos">Seus direitos</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
+      <li><a href="#menores">Menores de idade</a></li>
+      <li><a href="#alteracoes">Alterações desta política</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="controlador">1. Quem é o controlador dos dados</h2>
+  <p>O <strong>Além do Óbvio</strong> é uma imersão presencial conduzida pelo Dr. Ritchie. O controlador, isto é, quem decide como os seus dados são tratados, é:</p>
+  <dl class="ficha">
+    <dt>Razão social</dt><dd>Instituto Educacional VA LTDA</dd>
+    <dt>CNPJ</dt><dd>61.170.991/0001-45</dd>
+    <dt>E-mail para titulares de dados</dt><dd><a href="mailto:operacaoritchie@gmail.com">operacaoritchie@gmail.com</a></dd>
+    <dt>Encarregado (art. 41 da LGPD)</dt><dd><mark class="preencher">[PREENCHER: nome do encarregado]</mark>, pelo mesmo e-mail</dd>
+    <dt>WhatsApp da equipe</dt><dd>(11) 93620-6406</dd>
+  </dl>
+  <p>Neste texto, “nós” é o controlador acima e “você” é quem visita a página, preenche o formulário ou conversa com a nossa equipe.</p>
+
+  <h2 id="dados">2. Quais dados coletamos</h2>
+
+  <h3>2.1 O que você informa no formulário de seleção</h3>
+  <p><strong>Obrigatórios:</strong></p>
+  <ul>
+    <li>profissão (e, se escolher “Outra”, qual);</li>
+    <li>há quanto tempo atua no mercado;</li>
+    <li>se já faz harmonização facial;</li>
+    <li>sua maior dificuldade hoje;</li>
+    <li>a média do seu faturamento anual (em faixas);</li>
+    <li>se já fez algum curso com o Dr. Ritchie;</li>
+    <li>nome completo, WhatsApp, e-mail e cidade.</li>
+  </ul>
+  <p><strong>Opcionais:</strong> Instagram e registro profissional (CRO, CRM ou CRBM).</p>
+  <p>Ao enviar, registramos também a data e a hora, o endereço da página em que você estava, o botão que abriu o formulário, um código de referência (no formato AO-XXXX) e a confirmação de que você aceitou o contato pelo WhatsApp.</p>
+  <p>Em seguida, abrimos o WhatsApp com uma mensagem pronta. Ela leva o seu nome, profissão, cidade e maior dificuldade. Se o envio automático do formulário falhar, a mensagem leva todas as suas respostas, para que a equipe não perca o contato.</p>
+
+  <h3>2.2 De qual anúncio você veio</h3>
+  <p>Se você chegou por um anúncio, o endereço da página traz parâmetros da campanha, como UTM, nomes e identificadores da campanha, do conjunto e do anúncio, e o identificador de clique da Meta (<code>fbclid</code>). Guardamos esses parâmetros no seu navegador por 30 minutos (cookie <code>ao_tracking</code>) e os enviamos junto com o formulário, para saber qual anúncio trouxe o contato.</p>
+  <p>A mensagem pronta do WhatsApp também leva o código de referência e essas informações de origem, em um trecho que não aparece no texto da mensagem.</p>
+
+  <h3>2.3 Navegação e medição (só se você aceitar os cookies)</h3>
+  <ul>
+    <li><strong>Google Analytics:</strong> páginas visitadas, cliques e rolagem, origem do acesso, tipo de aparelho e de navegador, localização aproximada e identificadores gravados em cookies.</li>
+    <li><strong>Pixel da Meta:</strong> visita à página, cliques nos botões, abertura e envio do formulário, o endereço de onde você veio, os parâmetros da campanha e os identificadores <code>_fbp</code> e <code>_fbc</code>.</li>
+  </ul>
+  <p>Se você recusar os cookies não essenciais, nenhuma dessas duas ferramentas é carregada.</p>
+
+  <h3>2.4 Conversa no WhatsApp</h3>
+  <p>A conversa continua com a equipe pelo WhatsApp. Guardamos as mensagens e as informações que você enviar, inclusive as que a equipe pedir para confirmar a sua habilitação profissional.</p>
+
+  <h3>2.5 O que não pedimos</h3>
+  <p>Não pedimos dados pessoais sensíveis (como saúde, religião, origem racial ou opinião política). Pedimos também que você <strong>não envie dados, fotos ou prontuários de pacientes</strong> na conversa com a equipe.</p>
+
+  <h2 id="finalidades">3. Para que usamos os dados e em que base legal</h2>
+  <div class="tabela" role="region" aria-label="Finalidades e bases legais" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Dado</th><th scope="col">Para que usamos</th><th scope="col">Base legal (LGPD)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Respostas do formulário e dados de contato</th><td>Analisar a sua candidatura à seleção, confirmar a habilitação profissional e apresentar o investimento, as condições e as regras de participação.</td><td>Procedimentos preliminares de contrato, a pedido do titular (art. 7º, V).</td></tr>
+        <tr><th scope="row">WhatsApp, telefone e e-mail</th><td>Falar com você sobre a imersão: seleção, turma, datas e local.</td><td>Consentimento (art. 7º, I), dado ao marcar a caixa do formulário. Você pode revogar quando quiser.</td></tr>
+        <tr><th scope="row">Origem do anúncio e código de referência</th><td>Saber qual anúncio trouxe o contato e organizar o atendimento.</td><td>Legítimo interesse (art. 7º, IX), em medir de onde vêm os contatos. Você pode se opor.</td></tr>
+        <tr><th scope="row">Google Analytics</th><td>Medir como a página é usada e melhorá-la.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
+        <tr><th scope="row">Pixel da Meta</th><td>Medir os anúncios, melhorar a veiculação e alcançar pessoas com perfil parecido.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
+        <tr><th scope="row">Sua escolha sobre cookies</th><td>Lembrar a sua escolha por 6 meses e poder comprovar o consentimento.</td><td>Legítimo interesse (art. 7º, IX) e dever de comprovar o consentimento (art. 8º, §2º).</td></tr>
+        <tr><th scope="row">Dados necessários para obrigações e defesa</th><td>Cumprir obrigações legais e exercer direitos, inclusive em eventual disputa.</td><td>Obrigação legal e exercício regular de direitos (art. 7º, II e VI).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Preencher o formulário não garante a vaga: a seleção é feita pela nossa equipe. Se você não quiser fornecer os dados, não conseguiremos dar andamento à sua candidatura. Não usamos os seus dados para outras finalidades sem avisar você e, quando a lei exigir, sem pedir um novo consentimento.</p>
+
+  <h2 id="compartilhamento">4. Com quem compartilhamos</h2>
+  <p><strong>Não vendemos os seus dados pessoais.</strong> Eles ficam com a nossa equipe e passam pelas empresas abaixo, cada uma para a função indicada:</p>
+  <ul>
+    <li><strong>Google (Google Analytics e Google Tag Manager):</strong> dados de navegação, só se você aceitar os cookies.</li>
+    <li><strong>Meta (Pixel, Facebook e Instagram):</strong> dados de navegação e dos anúncios, só se você aceitar os cookies.</li>
+    <li><strong>WhatsApp (Meta):</strong> a conversa entre você e a nossa equipe. O WhatsApp trata esses dados também conforme a política dele.</li>
+    <li><strong>CRM e ferramenta de atendimento:</strong> recebem as respostas do formulário para organizar os contatos e acompanhar a seleção. <mark class="preencher">[PREENCHER: nome do CRM e da ferramenta de automação]</mark></li>
+    <li><strong>Vercel (hospedagem):</strong> entrega a página, recebe o envio do formulário e o repassa às nossas ferramentas. Pode registrar dados técnicos de acesso, como o endereço IP.</li>
+    <li><strong>Google Fonts:</strong> ao abrir a página, o seu navegador pede as fontes de letra aos servidores do Google, que recebem o seu endereço IP. Isso acontece mesmo sem aceitar os cookies.</li>
+    <li><strong>Autoridades:</strong> quando houver obrigação legal ou ordem judicial.</li>
+  </ul>
+  <p><strong>Transferência internacional:</strong> Google, Meta e Vercel podem armazenar ou processar dados em servidores fora do Brasil. Quando isso ocorrer, buscamos que seja nas hipóteses permitidas pelo art. 33 da LGPD.</p>
+
+  <h2 id="retencao">5. Por quanto tempo guardamos</h2>
+  <div class="tabela" role="region" aria-label="Prazos de guarda dos dados" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Dado</th><th scope="col">Onde fica</th><th scope="col">Prazo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Respostas do formulário e conversa de seleção</th><td>CRM, ferramenta de atendimento e WhatsApp</td><td><mark class="preencher">[PREENCHER: prazo]</mark></td></tr>
+        <tr><th scope="row">Candidaturas sem continuidade</th><td>CRM e ferramenta de atendimento</td><td><mark class="preencher">[PREENCHER: prazo]</mark></td></tr>
+        <tr><th scope="row">Participantes que contratarem a imersão</th><td>Nossos sistemas</td><td>Durante a relação com você e, depois, <mark class="preencher">[PREENCHER: prazo]</mark>, conforme a lei e para o exercício de direitos.</td></tr>
+        <tr><th scope="row">Dados de medição (Google Analytics)</th><td>Google</td><td><mark class="preencher">[PREENCHER: período de retenção configurado no Google Analytics]</mark></td></tr>
+        <tr><th scope="row">Dados de anúncios (Meta)</th><td>Meta</td><td>Conforme as regras da Meta.</td></tr>
+        <tr><th scope="row">Parâmetros do anúncio (<code>ao_tracking</code>)</th><td>Seu navegador</td><td>30 minutos (cookie) ou até você fechar a aba (armazenamento da sessão).</td></tr>
+        <tr><th scope="row">Sua escolha sobre cookies (<code>ao_consent</code>)</th><td>Seu navegador</td><td>6 meses.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Terminado o prazo, eliminamos ou anonimizamos os dados, salvo quando a lei permitir ou exigir que sejam mantidos (art. 16 da LGPD).</p>
+
+  <h2 id="cookies">6. Cookies e armazenamento no seu navegador</h2>
+  <p>Cookies e tecnologias parecidas são pequenos arquivos ou códigos que guardam informações no seu navegador. Os de medição e de anúncios <strong>só são ativados se você clicar em “Aceitar”</strong> no aviso que aparece na primeira visita. Se você clicar em “Recusar não essenciais”, o Google Tag Manager, o Google Analytics e o Pixel da Meta não são carregados.</p>
+  <div class="tabela" role="region" aria-label="Tabela de cookies" tabindex="0">
+    <table>
+      <caption>Os prazos de Google e Meta são os informados por elas e podem mudar.</caption>
+      <thead><tr><th scope="col">Nome</th><th scope="col">Quem coloca</th><th scope="col">Para que serve</th><th scope="col">Duração</th><th scope="col">Precisa do aceite?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>ao_tracking</code></th><td>Este site</td><td>Guarda os parâmetros do anúncio (UTM, identificadores e <code>fbclid</code>) para enviá-los junto com o formulário.</td><td>30 minutos (cookie); até fechar a aba (armazenamento da sessão)</td><td>Não</td></tr>
+        <tr><th scope="row"><code>ao_consent</code> (armazenamento local)</th><td>Este site</td><td>Lembra a sua escolha no aviso de cookies.</td><td>6 meses</td><td>Não</td></tr>
+        <tr><th scope="row"><code>_ga</code></th><td>Google Analytics</td><td>Distinguir os visitantes.</td><td>2 anos</td><td>Sim</td></tr>
+        <tr><th scope="row"><code>_ga_39ESX0RZYC</code></th><td>Google Analytics</td><td>Manter o estado da sessão.</td><td>2 anos</td><td>Sim</td></tr>
+        <tr><th scope="row"><code>_fbp</code></th><td>Meta (Pixel), gravado neste site</td><td>Identificar o navegador para medir anúncios e o uso da página.</td><td>90 dias</td><td>Sim</td></tr>
+        <tr><th scope="row"><code>_fbc</code></th><td>Meta (Pixel), gravado neste site</td><td>Guardar o clique no anúncio (<code>fbclid</code>).</td><td>90 dias</td><td>Sim</td></tr>
+        <tr><th scope="row"><code>fr</code></th><td>Meta, no domínio facebook.com</td><td>Entregar, medir e melhorar anúncios.</td><td>90 dias</td><td>Sim</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Como mudar de ideia:</strong> use o botão abaixo para reabrir o aviso e escolher de novo. Se você tinha aceitado e agora recusa, apagamos os cookies de medição e de anúncios deste site e recarregamos a página. Você também pode bloquear ou apagar cookies nas configurações do navegador (algumas funções da página podem parar de funcionar) e ajustar as preferências de anúncios na sua conta do Google e da Meta.</p>
+  <div class="botoes"><button type="button" class="botao" data-ao-cookies>Preferências de cookies</button></div>
+
+  <h2 id="direitos">7. Seus direitos</h2>
+  <p>Pelo art. 18 da LGPD, você pode pedir a qualquer momento:</p>
+  <ul>
+    <li>confirmação de que tratamos os seus dados;</li>
+    <li>acesso aos dados;</li>
+    <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+    <li>anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desacordo com a lei;</li>
+    <li>portabilidade dos dados, nos termos da regulamentação da ANPD;</li>
+    <li>eliminação dos dados tratados com base no seu consentimento;</li>
+    <li>informação sobre as entidades com as quais compartilhamos os dados;</li>
+    <li>informação sobre a possibilidade de não consentir e as consequências disso;</li>
+    <li>revogação do consentimento;</li>
+    <li>oposição a tratamento feito sem o seu consentimento, quando houver descumprimento da lei.</li>
+  </ul>
+  <p><strong>Como exercer:</strong> escreva para <a href="mailto:operacaoritchie@gmail.com">operacaoritchie@gmail.com</a> dizendo qual direito você quer exercer. Podemos pedir informações para confirmar que o pedido é seu, para proteger você contra fraudes. Respondemos nos prazos do art. 19 da LGPD: de imediato, em formato simplificado, ou em até 15 dias, por declaração completa.</p>
+  <p><strong>Mensagens:</strong> para deixar de receber contato da equipe, basta pedir na própria conversa do WhatsApp ou por e-mail.</p>
+  <p><strong>Limites:</strong> em alguns casos a lei nos obriga ou autoriza a manter dados mesmo depois de um pedido de eliminação. Se isso acontecer, explicaremos o motivo.</p>
+  <p><strong>Reclamação:</strong> se achar que os seus dados não foram tratados corretamente, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+  <h2 id="seguranca">8. Segurança</h2>
+  <p>Adotamos medidas técnicas e administrativas adequadas ao tipo de dado que tratamos e limitamos o acesso às pessoas que precisam dele para a seleção. Nenhum sistema é totalmente imune a falhas ou ataques e, por isso, não podemos prometer segurança absoluta. Se ocorrer um incidente que possa trazer risco ou dano relevante a você, comunicaremos você e a ANPD, nos termos da lei (art. 48 da LGPD).</p>
+  <p>Você pode ajudar: não compartilhe códigos de verificação nem senhas na conversa com a equipe e desconfie de mensagens que não venham do WhatsApp indicado na seção 1.</p>
+
+  <h2 id="menores">9. Menores de idade</h2>
+  <p>O Além do Óbvio é destinado a profissionais maiores de 18 anos, e a nossa coleta de dados não é dirigida a menores. Se soubermos que um menor nos enviou dados, eliminaremos essas informações. Se você é responsável por um menor e acredita que isso aconteceu, escreva para o e-mail da seção 1.</p>
+
+  <h2 id="alteracoes">10. Alterações desta política</h2>
+  <p>Podemos atualizar esta política para refletir mudanças na lei, nas nossas práticas ou nas ferramentas que usamos. A versão atual fica sempre nesta página, com a data da última atualização. Se a mudança for relevante, avisaremos você por um meio adequado e, quando a lei exigir, pediremos um novo consentimento.</p>
+  <p class="atualizado">Última atualização: <time datetime="2026-12-27">27 de dezembro de 2026</time>.</p>
+</article>
+</main>
+
+<footer class="rodape">
+  <span>Dr. Ritchie · Além do Óbvio · A verdadeira harmonia</span>
+  <span><a href="/">Voltar para a página</a> · <button type="button" class="link-botao" data-ao-cookies>Preferências de cookies</button></span>
+</footer>
+
+<script src="/v2/consent.js" defer></script>
+</body>
+</html>
