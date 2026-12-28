@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { after } from 'next/server';
+import { sendMetaLeadEvents } from '@/lib/meta-capi';
 
 export const runtime = 'nodejs';
 
@@ -56,8 +58,12 @@ export async function POST(request: Request) {
 
   const ref = typeof data.reference === 'string' && /^AO-[0-9A-F]{4}$/.test(data.reference) ? data.reference : reference();
   const tracking = data.tracking && typeof data.tracking === 'object' ? data.tracking : {};
-  const clicks = clickIds(data.click_ids);
+  // Consentimento de cookies/rastreamento (aviso da página), diferente do aceite de contato por WhatsApp (data.consent).
+  const trackingConsent = data.tracking_consent === true;
+  const clicks = clickIds(trackingConsent ? data.click_ids : undefined);
+  const leadId = typeof data.lead_id === 'string' && /^[a-f0-9]{32}$/i.test(data.lead_id) ? data.lead_id.toLowerCase() : randomBytes(16).toString('hex');
   const payload = {
+    id_do_lead: leadId,
     nome_completo: text('name'),
     whatsapp: phone,
     email: text('email'),
@@ -80,14 +86,38 @@ export async function POST(request: Request) {
     gbraid: clicks.gbraid,
     wbraid: clicks.wbraid,
     fbclid: clicks.fbclid,
+    consentimento_rastreamento: trackingConsent,
     origem: 'alem_do_obvio',
   };
   try {
     const response = await fetch(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.FORM_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.FORM_WEBHOOK_TOKEN}` } : {}), 'X-Event-Key': 'alem_do_obvio_lead', 'X-Reference': ref }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error(`webhook_${response.status}`);
-    return json({ ok: true, reference: ref });
   } catch {
     console.error('alem_do_obvio_webhook_failed');
     return json({ error: 'Não conseguimos enviar seus dados agora. Tente novamente em instantes.' }, 503);
   }
+
+  // Lead salvo: manda Lead, Contact e LeadWhatsApp para a Conversions API da Meta, só com o aceite de cookies.
+  // Roda depois da resposta (after) e com timeout curto; qualquer falha é registrada e ignorada.
+  if (trackingConsent) {
+    try {
+      const trackingCookies = tracking as { _fbp?: unknown; _fbc?: unknown };
+      after(() => sendMetaLeadEvents({
+        reference: ref,
+        leadId,
+        pageUrl: text('page', 500),
+        cta: text('cta', 60),
+        email: text('email'),
+        phone,
+        name: text('name'),
+        city: text('city'),
+        clicks: { fbclid: clicks.fbclid, fbclidSeenAt: clicks.fbclidSeenAt },
+        trackingCookies: { fbp: trackingCookies._fbp, fbc: trackingCookies._fbc },
+        headers: request.headers,
+      }));
+    } catch {
+      console.error('meta_capi_schedule_failed');
+    }
+  }
+  return json({ ok: true, reference: ref });
 }

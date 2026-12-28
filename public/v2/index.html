@@ -973,7 +973,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
      e vão no corpo do envio do formulário. Se o aceite for retirado, o <head> apaga os dois. */
   var CLIQUE_CHAVES = ["gclid", "gbraid", "wbraid", "fbclid"], CLIQUE_GOOGLE = ["gclid", "gbraid", "wbraid"];
   var CLIQUE_ARMAZEM = "ao_click_ids", CLIQUE_DIAS = 90, CLIQUE_VALIDO = /^[A-Za-z0-9._-]{1,255}$/;
-  function cliquesAceitos(){ return !!(window.aoConsent && window.aoConsent.estado() === "granted"); }
+  function rastreioAceito(){ return !!(window.aoConsent && window.aoConsent.estado() === "granted"); }
   function lerCliquesGuardados(){
     var bruto = null, r = {}, saida = {}, limite = Date.now() - CLIQUE_DIAS * 864e5;
     try { bruto = window.localStorage.getItem(CLIQUE_ARMAZEM); } catch (e) {}
@@ -994,7 +994,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
     document.cookie = CLIQUE_ARMAZEM + "=" + encodeURIComponent(texto) + "; Max-Age=" + (CLIQUE_DIAS * 86400) + "; Path=/; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
   }
   function capturarCliques(){
-    if (!cliquesAceitos()) return;
+    if (!rastreioAceito()) return;
     var p, c = lerCliquesGuardados(), mudou = false, agora = Date.now();
     try { p = new URLSearchParams(window.location.search); } catch (e) { return; }
     function veio(k){ return CLIQUE_VALIDO.test(p.get(k) || ""); }
@@ -1006,7 +1006,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
     if (mudou) gravarCliques(c);
   }
   function cliquesParaEnvio(){
-    var c = cliquesAceitos() ? lerCliquesGuardados() : {}, o = {};
+    var c = rastreioAceito() ? lerCliquesGuardados() : {}, o = {};
     CLIQUE_CHAVES.forEach(function(k){ if (c[k]) o[k] = c[k].v; });
     if (c.fbclid) o.fbclid_ts = c.fbclid.t; // quando o fbclid foi visto: serve para montar o _fbc no servidor
     return o;
@@ -1462,7 +1462,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
       instagram: valor("instagram"), registry: valor("registry")
     };
     var idLead = hex(32); // identificador deste lead: external_id da Meta (Pixel e Conversions API)
-    var corpo = { type: "lead", reference: referencia, lead_id: idLead, cta: ctaAtual, tracking: rastreio, click_ids: cliquesParaEnvio(), page: window.location.href, consent: true }, k;
+    var corpo = { type: "lead", reference: referencia, lead_id: idLead, tracking_consent: rastreioAceito(), cta: ctaAtual, tracking: rastreio, click_ids: cliquesParaEnvio(), page: window.location.href, consent: true }, k;
     for (k in d) corpo[k] = d[k];
     enviando = true; enviar.disabled = true; rotuloEnviar.textContent = "Enviando…";
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
