@@ -43,7 +43,7 @@
     var nomes=[], partes=w.location.hostname.split("."), dominios=[""], i;
     (d.cookie?d.cookie.split(";"):[]).forEach(function(c){
       var n=c.split("=")[0].trim();
-      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||n==="ao_click_ids"||/^_ga_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
+      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||n==="ao_click_ids"||/^_ga_/.test(n)||/^_gcl_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
     });
     try { w.localStorage.removeItem("ao_click_ids"); } catch(e){} // identificadores de clique (gclid, fbclid...) guardados depois do aceite
     for(i=0;i<partes.length-1;i++){ var dom=partes.slice(i).join("."); dominios.push("; domain="+dom,"; domain=."+dom); }

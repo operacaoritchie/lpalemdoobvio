@@ -43,8 +43,9 @@
     var nomes=[], partes=w.location.hostname.split("."), dominios=[""], i;
     (d.cookie?d.cookie.split(";"):[]).forEach(function(c){
       var n=c.split("=")[0].trim();
-      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||/^_ga_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
+      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||n==="ao_click_ids"||/^_ga_/.test(n)||/^_gcl_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
     });
+    try { w.localStorage.removeItem("ao_click_ids"); } catch(e){} // identificadores de clique (gclid, fbclid...) guardados depois do aceite
     for(i=0;i<partes.length-1;i++){ var dom=partes.slice(i).join("."); dominios.push("; domain="+dom,"; domain=."+dom); }
     nomes.forEach(function(n){ dominios.forEach(function(dm){ d.cookie=n+"=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"+dm+"; SameSite=Lax"; }); });
   }
@@ -172,7 +173,7 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
   <p class="rotulo">Além do Óbvio</p>
   <h1>Política de Privacidade</h1>
   <p class="intro">Aqui explicamos, de forma direta, como tratamos os seus dados pessoais quando você visita a página do Além do Óbvio, preenche o formulário de seleção ou conversa com a nossa equipe pelo WhatsApp. Seguimos a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).</p>
-  <p class="atualizado">Última atualização: <time datetime="2026-12-27">27 de dezembro de 2026</time>.</p>
+  <p class="atualizado">Última atualização: <time datetime="2026-12-28">28 de dezembro de 2026</time>.</p>
 
   <nav class="indice" aria-label="Índice da política">
     <p>Nesta página</p>
@@ -220,6 +221,7 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
 
   <h3>2.2 De qual anúncio você veio</h3>
   <p>Se você chegou por um anúncio, o endereço da página traz parâmetros da campanha, como UTM, nomes e identificadores da campanha, do conjunto e do anúncio, e o identificador de clique da Meta (<code>fbclid</code>). Guardamos esses parâmetros no seu navegador por 30 minutos (cookie <code>ao_tracking</code>) e os enviamos junto com o formulário, para saber qual anúncio trouxe o contato.</p>
+  <p>Se você aceitar os cookies, guardamos por mais tempo, <strong>por 90 dias</strong>, no seu navegador (cookie e armazenamento local <code>ao_click_ids</code>), os identificadores de clique do Google (<code>gclid</code>, <code>gbraid</code> e <code>wbraid</code>) e da Meta (<code>fbclid</code>). Eles seguem junto com o formulário e ficam no seu cadastro, para ligar o contato ao anúncio que o trouxe e medir os resultados. Sem o aceite, não guardamos esses identificadores por 90 dias nem os enviamos junto com o formulário.</p>
   <p>A mensagem pronta do WhatsApp também leva o código de referência e essas informações de origem, em um trecho que não aparece no texto da mensagem.</p>
 
   <h3>2.3 Navegação e medição (só se você aceitar os cookies)</h3>
@@ -229,10 +231,20 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
   </ul>
   <p>Se você recusar os cookies não essenciais, nenhuma dessas duas ferramentas é carregada.</p>
 
-  <h3>2.4 Conversa no WhatsApp</h3>
+  <h3>2.4 Conversões enviadas ao Google Ads e à Meta (só se você aceitar os cookies)</h3>
+  <p>Quando você envia o formulário, medimos quais anúncios geraram o contato. Para isso, e <strong>somente se você tiver aceitado os cookies</strong>, usamos estes recursos:</p>
+  <ul>
+    <li><strong>Google Ads (conversões e Enhanced Conversions):</strong> avisa o Google Ads que o formulário foi enviado e passa a ele o seu e-mail, telefone, nome, sobrenome, cidade e país. O Google transforma esses dados em hash antes de usá-los.</li>
+    <li><strong>Pixel da Meta (correspondência avançada):</strong> passamos ao Pixel o seu e-mail, telefone, nome, sobrenome, cidade e país e um código do seu cadastro (<code>external_id</code>). O Pixel faz o hash antes do envio.</li>
+    <li><strong>API de Conversões da Meta:</strong> o nosso servidor avisa a Meta que o formulário foi enviado, sem passar pelo seu navegador. Vão os mesmos dados, já com hash (SHA-256), o código do seu cadastro, o seu endereço IP, o navegador que você usa, os identificadores <code>_fbp</code> e <code>_fbc</code> ou o <code>fbclid</code>, e a sua cidade e estado aproximados pelo IP, quando você não informa a cidade. Se o mesmo aviso chegar pelo Pixel e pela API, a Meta o conta uma vez só.</li>
+  </ul>
+  <p><strong>O que não vai para o Google Analytics:</strong> nome, telefone, e-mail e cidade nunca são enviados ao Google Analytics. Ele só pode receber informações que não identificam você, como o botão clicado e as respostas de qualificação em categorias (por exemplo, a faixa de faturamento).</p>
+  <p><strong>Hash não é anonimato.</strong> O hash esconde o dado original, mas o Google e a Meta podem comparar o resultado com o que já têm das contas deles e, havendo correspondência, ligar o anúncio a você. Por isso tratamos esses dados como pessoais, os enviamos só com o seu aceite e você pode retirá-lo a qualquer momento (seção 6).</p>
+
+  <h3>2.5 Conversa no WhatsApp</h3>
   <p>A conversa continua com a equipe pelo WhatsApp. Guardamos as mensagens e as informações que você enviar, inclusive as que a equipe pedir para confirmar a sua habilitação profissional.</p>
 
-  <h3>2.5 O que não pedimos</h3>
+  <h3>2.6 O que não pedimos</h3>
   <p>Não pedimos dados pessoais sensíveis (como saúde, religião, origem racial ou opinião política). Pedimos também que você <strong>não envie dados, fotos ou prontuários de pacientes</strong> na conversa com a equipe.</p>
 
   <h2 id="finalidades">3. Para que usamos os dados e em que base legal</h2>
@@ -244,7 +256,9 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
         <tr><th scope="row">WhatsApp, telefone e e-mail</th><td>Falar com você sobre a imersão: seleção, turma, datas e local.</td><td>Consentimento (art. 7º, I), dado ao marcar a caixa do formulário. Você pode revogar quando quiser.</td></tr>
         <tr><th scope="row">Origem do anúncio e código de referência</th><td>Saber qual anúncio trouxe o contato e organizar o atendimento.</td><td>Legítimo interesse (art. 7º, IX), em medir de onde vêm os contatos. Você pode se opor.</td></tr>
         <tr><th scope="row">Google Analytics</th><td>Medir como a página é usada e melhorá-la.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
-        <tr><th scope="row">Pixel da Meta</th><td>Medir os anúncios, melhorar a veiculação e alcançar pessoas com perfil parecido.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
+        <tr><th scope="row">Google Ads (conversões e Enhanced Conversions)</th><td>Medir quais anúncios geram contatos, ligar a conversão ao anúncio por meio dos seus dados com hash e melhorar a veiculação.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
+        <tr><th scope="row">Pixel da Meta e API de Conversões</th><td>Medir os anúncios (inclusive pelo envio feito pelo nosso servidor), ligar o evento ao anúncio por meio dos seus dados com hash, melhorar a veiculação e alcançar pessoas com perfil parecido.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
+        <tr><th scope="row">Identificadores de clique (<code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>)</th><td>Guardar por 90 dias de qual anúncio você veio e enviar essa informação ao Google e à Meta junto com a conversão.</td><td>Consentimento (art. 7º, I), dado no aviso de cookies.</td></tr>
         <tr><th scope="row">Sua escolha sobre cookies</th><td>Lembrar a sua escolha por 6 meses e poder comprovar o consentimento.</td><td>Legítimo interesse (art. 7º, IX) e dever de comprovar o consentimento (art. 8º, §2º).</td></tr>
         <tr><th scope="row">Dados necessários para obrigações e defesa</th><td>Cumprir obrigações legais e exercer direitos, inclusive em eventual disputa.</td><td>Obrigação legal e exercício regular de direitos (art. 7º, II e VI).</td></tr>
       </tbody>
@@ -255,11 +269,11 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
   <h2 id="compartilhamento">4. Com quem compartilhamos</h2>
   <p><strong>Não vendemos os seus dados pessoais.</strong> Eles ficam com a nossa equipe e passam pelas empresas abaixo, cada uma para a função indicada:</p>
   <ul>
-    <li><strong>Google (Google Analytics e Google Tag Manager):</strong> dados de navegação, só se você aceitar os cookies.</li>
-    <li><strong>Meta (Pixel, Facebook e Instagram):</strong> dados de navegação e dos anúncios, só se você aceitar os cookies.</li>
+    <li><strong>Google (Google Analytics, Google Tag Manager e Google Ads):</strong> dados de navegação e de conversão, inclusive e-mail, telefone, nome e cidade com hash, só se você aceitar os cookies.</li>
+    <li><strong>Meta (Pixel, API de Conversões, Facebook e Instagram):</strong> dados de navegação e dos anúncios e, com hash, e-mail, telefone, nome, cidade e país, só se você aceitar os cookies. A API de Conversões envia esses dados do nosso servidor para a Meta, junto com o seu IP e o navegador que você usa.</li>
     <li><strong>WhatsApp (Meta):</strong> a conversa entre você e a nossa equipe. O WhatsApp trata esses dados também conforme a política dele.</li>
     <li><strong>CRM e ferramenta de atendimento:</strong> recebem as respostas do formulário para organizar os contatos e acompanhar a seleção. <mark class="preencher">[PREENCHER: nome do CRM e da ferramenta de automação]</mark></li>
-    <li><strong>Vercel (hospedagem):</strong> entrega a página, recebe o envio do formulário e o repassa às nossas ferramentas. Pode registrar dados técnicos de acesso, como o endereço IP.</li>
+    <li><strong>Vercel (hospedagem):</strong> entrega a página, recebe o envio do formulário e o repassa às nossas ferramentas e à API de Conversões da Meta. Pode registrar dados técnicos de acesso, como o endereço IP.</li>
     <li><strong>Google Fonts:</strong> ao abrir a página, o seu navegador pede as fontes de letra aos servidores do Google, que recebem o seu endereço IP. Isso acontece mesmo sem aceitar os cookies.</li>
     <li><strong>Autoridades:</strong> quando houver obrigação legal ou ordem judicial.</li>
   </ul>
@@ -274,7 +288,9 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
         <tr><th scope="row">Candidaturas sem continuidade</th><td>CRM e ferramenta de atendimento</td><td><mark class="preencher">[PREENCHER: prazo]</mark></td></tr>
         <tr><th scope="row">Participantes que contratarem a imersão</th><td>Nossos sistemas</td><td>Durante a relação com você e, depois, <mark class="preencher">[PREENCHER: prazo]</mark>, conforme a lei e para o exercício de direitos.</td></tr>
         <tr><th scope="row">Dados de medição (Google Analytics)</th><td>Google</td><td><mark class="preencher">[PREENCHER: período de retenção configurado no Google Analytics]</mark></td></tr>
-        <tr><th scope="row">Dados de anúncios (Meta)</th><td>Meta</td><td>Conforme as regras da Meta.</td></tr>
+        <tr><th scope="row">Dados de conversão (Google Ads)</th><td>Google</td><td>Conforme as regras do Google.</td></tr>
+        <tr><th scope="row">Dados de anúncios (Meta, Pixel e API de Conversões)</th><td>Meta</td><td>Conforme as regras da Meta.</td></tr>
+        <tr><th scope="row">Identificadores de clique (<code>ao_click_ids</code>)</th><td>Seu navegador (cookie e armazenamento local) e o seu cadastro</td><td>90 dias no navegador. No cadastro, o mesmo prazo do cadastro.</td></tr>
         <tr><th scope="row">Parâmetros do anúncio (<code>ao_tracking</code>)</th><td>Seu navegador</td><td>30 minutos (cookie) ou até você fechar a aba (armazenamento da sessão).</td></tr>
         <tr><th scope="row">Sua escolha sobre cookies (<code>ao_consent</code>)</th><td>Seu navegador</td><td>6 meses.</td></tr>
       </tbody>
@@ -283,7 +299,7 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
   <p>Terminado o prazo, eliminamos ou anonimizamos os dados, salvo quando a lei permitir ou exigir que sejam mantidos (art. 16 da LGPD).</p>
 
   <h2 id="cookies">6. Cookies e armazenamento no seu navegador</h2>
-  <p>Cookies e tecnologias parecidas são pequenos arquivos ou códigos que guardam informações no seu navegador. Os de medição e de anúncios <strong>só são ativados se você clicar em “Aceitar”</strong> no aviso que aparece na primeira visita. Se você clicar em “Recusar não essenciais”, o Google Tag Manager, o Google Analytics e o Pixel da Meta não são carregados.</p>
+  <p>Cookies e tecnologias parecidas são pequenos arquivos ou códigos que guardam informações no seu navegador. Os de medição e de anúncios <strong>só são ativados se você clicar em “Aceitar”</strong> no aviso que aparece na primeira visita. Se você clicar em “Recusar não essenciais”, o Google Tag Manager, o Google Analytics, o Google Ads e o Pixel da Meta não são carregados e o nosso servidor não envia dados à API de Conversões.</p>
   <div class="tabela" role="region" aria-label="Tabela de cookies" tabindex="0">
     <table>
       <caption>Os prazos de Google e Meta são os informados por elas e podem mudar.</caption>
@@ -291,15 +307,17 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
       <tbody>
         <tr><th scope="row"><code>ao_tracking</code></th><td>Este site</td><td>Guarda os parâmetros do anúncio (UTM, identificadores e <code>fbclid</code>) para enviá-los junto com o formulário.</td><td>30 minutos (cookie); até fechar a aba (armazenamento da sessão)</td><td>Não</td></tr>
         <tr><th scope="row"><code>ao_consent</code> (armazenamento local)</th><td>Este site</td><td>Lembra a sua escolha no aviso de cookies.</td><td>6 meses</td><td>Não</td></tr>
+        <tr><th scope="row"><code>ao_click_ids</code> (cookie e armazenamento local)</th><td>Este site</td><td>Guarda <code>gclid</code>, <code>gbraid</code>, <code>wbraid</code> e <code>fbclid</code> para enviá-los junto com o formulário.</td><td>90 dias</td><td>Sim</td></tr>
         <tr><th scope="row"><code>_ga</code></th><td>Google Analytics</td><td>Distinguir os visitantes.</td><td>2 anos</td><td>Sim</td></tr>
         <tr><th scope="row"><code>_ga_39ESX0RZYC</code></th><td>Google Analytics</td><td>Manter o estado da sessão.</td><td>2 anos</td><td>Sim</td></tr>
         <tr><th scope="row"><code>_fbp</code></th><td>Meta (Pixel), gravado neste site</td><td>Identificar o navegador para medir anúncios e o uso da página.</td><td>90 dias</td><td>Sim</td></tr>
         <tr><th scope="row"><code>_fbc</code></th><td>Meta (Pixel), gravado neste site</td><td>Guardar o clique no anúncio (<code>fbclid</code>).</td><td>90 dias</td><td>Sim</td></tr>
+        <tr><th scope="row"><code>_gcl_aw</code> e <code>_gcl_au</code></th><td>Google Ads, gravados neste site</td><td>Ligar a conversão ao clique no anúncio do Google.</td><td>90 dias</td><td>Sim</td></tr>
         <tr><th scope="row"><code>fr</code></th><td>Meta, no domínio facebook.com</td><td>Entregar, medir e melhorar anúncios.</td><td>90 dias</td><td>Sim</td></tr>
       </tbody>
     </table>
   </div>
-  <p><strong>Como mudar de ideia:</strong> use o botão abaixo para reabrir o aviso e escolher de novo. Se você tinha aceitado e agora recusa, apagamos os cookies de medição e de anúncios deste site e recarregamos a página. Você também pode bloquear ou apagar cookies nas configurações do navegador (algumas funções da página podem parar de funcionar) e ajustar as preferências de anúncios na sua conta do Google e da Meta.</p>
+  <p><strong>Como mudar de ideia:</strong> use o botão abaixo para reabrir o aviso e escolher de novo. Se você tinha aceitado e agora recusa, apagamos os cookies de medição e de anúncios deste site (inclusive os identificadores de clique guardados por 90 dias), recarregamos a página e deixamos de enviar dados ao Google Ads e à Meta, também pela API de Conversões. O que já foi enviado antes segue as políticas do Google e da Meta; para pedir a eliminação do que está conosco, use o e-mail da seção 1. Você também pode bloquear ou apagar cookies nas configurações do navegador (algumas funções da página podem parar de funcionar) e ajustar as preferências de anúncios na sua conta do Google e da Meta.</p>
   <div class="botoes"><button type="button" class="botao" data-ao-cookies>Preferências de cookies</button></div>
 
   <h2 id="direitos">7. Seus direitos</h2>
@@ -330,7 +348,7 @@ mark.preencher{background:rgba(201,163,90,.22);color:#F3D58A;padding:1px 6px;bor
 
   <h2 id="alteracoes">10. Alterações desta política</h2>
   <p>Podemos atualizar esta política para refletir mudanças na lei, nas nossas práticas ou nas ferramentas que usamos. A versão atual fica sempre nesta página, com a data da última atualização. Se a mudança for relevante, avisaremos você por um meio adequado e, quando a lei exigir, pediremos um novo consentimento.</p>
-  <p class="atualizado">Última atualização: <time datetime="2026-12-27">27 de dezembro de 2026</time>.</p>
+  <p class="atualizado">Última atualização: <time datetime="2026-12-28">28 de dezembro de 2026</time>.</p>
 </article>
 </main>
 
