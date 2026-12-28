@@ -1417,7 +1417,6 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
           var lw = { content_name: "Além do Óbvio", cta: cta, reference: ref }; for (var kk in rastreio) lw[kk] = rastreio[kk];
           window.fbq("trackCustom", "LeadWhatsApp", lw, { eventID: ref + "-leadwhatsapp" });
         } catch (e) {}
-        if (window.gtag) { try { var g = { cta: cta, event_id: ref }; for (var kg in rastreio) g[kg] = rastreio[kg]; window.gtag("event", "generate_lead", g); } catch (e) {} }
         var destino = urlWhatsapp(d, ref, cta, res.ok);
         rotuloEnviar.textContent = "Abrindo o WhatsApp…";
         // Pequena espera para o Pixel disparar antes de sair da página.
