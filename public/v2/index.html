@@ -1306,6 +1306,23 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
     campoWhats.value = o;
   });
   function valor(nome){ var c = form.elements[nome]; return c ? String(c.value || "").trim() : ""; }
+
+  /* Dados do formulário para o dataLayer, em dois blocos separados:
+     "lead" não tem dado pessoal e pode ir para o GA4; "user_data" é só para o Google Ads (Enhanced Conversions) e a Meta, nunca para o GA4. */
+  function blocoLead(d){
+    return {
+      profession: d.profession.indexOf("Outra") === 0 ? "Outra" : d.profession, // sem o texto livre digitado em "Qual?"
+      experience: d.experience, fullFace: d.fullFace, difficulty: d.difficulty, revenue: d.revenue, attended: d.attended
+    };
+  }
+  function blocoUsuario(d){
+    var nome = d.name.toLowerCase().split(/\s+/).filter(Boolean);
+    return {
+      email: d.email.toLowerCase().replace(/\s+/g, ""),
+      phone_number: "+" + d.whatsapp, // E.164: d.whatsapp já vem só com dígitos e com o código do país (55 para números do Brasil)
+      address: { first_name: nome.shift() || "", last_name: nome.join(" "), city: d.city.toLowerCase(), country: "BR" }
+    };
+  }
   function validar(){
     var f = [], aceite = document.getElementById("f-aceite");
     if (valor("name").split(/\s+/).filter(Boolean).length < 2) f.push([form.elements.name, "Escreva nome e sobrenome."]);
@@ -1392,7 +1409,8 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
       .then(function(res){
         clearTimeout(prazo);
         var ref = res.ref || referencia, cta = ctaAtual;
-        camada("click_whatsapp", { cta: cta, reference: ref });
+        // Um único evento, só depois da resposta 2xx de /api/alem-do-obvio: com erro o formulário não vira conversão.
+        if (res.ok) camada("click_whatsapp", { cta: cta, reference: ref, lead_event_id: ref + "-lead", lead: blocoLead(d), user_data: blocoUsuario(d) });
         try {
           window.fbq("track", "Lead", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-lead" });
           window.fbq("track", "Contact", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-contact" });
