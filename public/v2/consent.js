@@ -36,7 +36,7 @@
     caixa.innerHTML =
       '<div class="ao-cookies__texto">' +
         '<p class="ao-cookies__titulo" id="ao-cookies-titulo">Cookies e privacidade</p>' +
-        '<p class="ao-cookies__desc" id="ao-cookies-desc">Usamos cookies de medição (Google Analytics) e de anúncios (Google Ads e Meta) para entender o desempenho da página e dos anúncios. Se você preencher o formulário, o e-mail, o telefone, o nome e a cidade vão com hash para o Google Ads e a Meta. Só são ativados se você aceitar. <a href="/politica-de-privacidade">Política de Privacidade</a>.</p>' +
+        '<p class="ao-cookies__desc" id="ao-cookies-desc">Usamos cookies de medição (Google Analytics) e de anúncios (Google Ads e Meta) para entender o desempenho da página e dos anúncios. Se você preencher o formulário, o e-mail e o telefone vão com hash para o Google Ads, e o e-mail, o telefone, o nome e a cidade vão com hash para a Meta. Só são ativados se você aceitar. <a href="/politica-de-privacidade">Política de Privacidade</a>.</p>' +
       '</div>' +
       '<div class="ao-cookies__acoes">' +
         '<button type="button" class="ao-cookies__btn ao-cookies__btn--recusar" data-ao-escolha="denied">Recusar não essenciais</button>' +
