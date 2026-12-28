@@ -10,6 +10,22 @@ function reference() {
   return `AO-${randomBytes(3).toString('hex').toUpperCase().slice(0, 4)}`;
 }
 
+// Identificadores de clique enviados pela página (só existem depois do aceite de cookies). Valores fora do formato são descartados.
+const CLICK_ID_PATTERN = /^[A-Za-z0-9._-]{1,255}$/;
+function clickIds(raw: unknown) {
+  const source = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const pick = (key: string) => (typeof source[key] === 'string' && CLICK_ID_PATTERN.test(source[key] as string) ? (source[key] as string) : '');
+  const seenAt = Number(source.fbclid_ts);
+  return {
+    gclid: pick('gclid'),
+    gbraid: pick('gbraid'),
+    wbraid: pick('wbraid'),
+    fbclid: pick('fbclid'),
+    // Quando o fbclid foi visto pela primeira vez (ms). Usado depois para montar o _fbc.
+    fbclidSeenAt: Number.isFinite(seenAt) && seenAt > 0 && seenAt <= Date.now() ? seenAt : 0,
+  };
+}
+
 export async function POST(request: Request) {
   let input: unknown;
   try { input = await request.json(); } catch { return json({ error: 'Envie os dados do formulário em JSON.' }, 400); }
@@ -40,6 +56,7 @@ export async function POST(request: Request) {
 
   const ref = typeof data.reference === 'string' && /^AO-[0-9A-F]{4}$/.test(data.reference) ? data.reference : reference();
   const tracking = data.tracking && typeof data.tracking === 'object' ? data.tracking : {};
+  const clicks = clickIds(data.click_ids);
   const payload = {
     nome_completo: text('name'),
     whatsapp: phone,
@@ -59,6 +76,10 @@ export async function POST(request: Request) {
     codigo_de_referencia: ref,
     data_e_hora: new Date().toISOString(),
     rastreio: tracking,
+    gclid: clicks.gclid,
+    gbraid: clicks.gbraid,
+    wbraid: clicks.wbraid,
+    fbclid: clicks.fbclid,
     origem: 'alem_do_obvio',
   };
   try {

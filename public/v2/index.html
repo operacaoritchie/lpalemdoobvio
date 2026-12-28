@@ -43,8 +43,9 @@
     var nomes=[], partes=w.location.hostname.split("."), dominios=[""], i;
     (d.cookie?d.cookie.split(";"):[]).forEach(function(c){
       var n=c.split("=")[0].trim();
-      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||/^_ga_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
+      if(n==="_ga"||n==="_gid"||n==="_fbp"||n==="_fbc"||n==="ao_click_ids"||/^_ga_/.test(n)||/^_gat/.test(n)||/^_gac_/.test(n)) nomes.push(n);
     });
+    try { w.localStorage.removeItem("ao_click_ids"); } catch(e){} // identificadores de clique (gclid, fbclid...) guardados depois do aceite
     for(i=0;i<partes.length-1;i++){ var dom=partes.slice(i).join("."); dominios.push("; domain="+dom,"; domain=."+dom); }
     nomes.forEach(function(n){ dominios.forEach(function(dm){ d.cookie=n+"=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"+dm+"; SameSite=Lax"; }); });
   }
@@ -967,6 +968,54 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
   var rastreio = lerRastreio();
   var referencia = "AO-" + hex(4).toUpperCase();
 
+  /* --- 0b. Identificadores de clique (gclid, gbraid, wbraid, fbclid) ---
+     Só são lidos e guardados depois do aceite de cookies. Ficam 90 dias em localStorage e em cookie (ao_click_ids)
+     e vão no corpo do envio do formulário. Se o aceite for retirado, o <head> apaga os dois. */
+  var CLIQUE_CHAVES = ["gclid", "gbraid", "wbraid", "fbclid"], CLIQUE_GOOGLE = ["gclid", "gbraid", "wbraid"];
+  var CLIQUE_ARMAZEM = "ao_click_ids", CLIQUE_DIAS = 90, CLIQUE_VALIDO = /^[A-Za-z0-9._-]{1,255}$/;
+  function cliquesAceitos(){ return !!(window.aoConsent && window.aoConsent.estado() === "granted"); }
+  function lerCliquesGuardados(){
+    var bruto = null, r = {}, saida = {}, limite = Date.now() - CLIQUE_DIAS * 864e5;
+    try { bruto = window.localStorage.getItem(CLIQUE_ARMAZEM); } catch (e) {}
+    if (!bruto) {
+      var m = document.cookie.match(/(?:^|;\s*)ao_click_ids=([^;]*)/);
+      if (m) { try { bruto = decodeURIComponent(m[1]); } catch (e) {} }
+    }
+    try { r = JSON.parse(bruto || "{}") || {}; } catch (e) {}
+    CLIQUE_CHAVES.forEach(function(k){
+      var x = r[k];
+      if (x && typeof x.v === "string" && CLIQUE_VALIDO.test(x.v) && x.t > limite) saida[k] = { v: x.v, t: x.t };
+    });
+    return saida;
+  }
+  function gravarCliques(c){
+    var texto = JSON.stringify(c);
+    try { window.localStorage.setItem(CLIQUE_ARMAZEM, texto); } catch (e) {}
+    document.cookie = CLIQUE_ARMAZEM + "=" + encodeURIComponent(texto) + "; Max-Age=" + (CLIQUE_DIAS * 86400) + "; Path=/; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
+  }
+  function capturarCliques(){
+    if (!cliquesAceitos()) return;
+    var p, c = lerCliquesGuardados(), mudou = false, agora = Date.now();
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return; }
+    function veio(k){ return CLIQUE_VALIDO.test(p.get(k) || ""); }
+    CLIQUE_CHAVES.forEach(function(k){
+      if (veio(k) && (!c[k] || c[k].v !== p.get(k))) { c[k] = { v: p.get(k), t: agora }; mudou = true; } // mesmo valor: mantém a data do primeiro registro
+    });
+    // Um clique do Google traz só um dos três (gclid, gbraid ou wbraid): o novo substitui os antigos.
+    if (CLIQUE_GOOGLE.some(veio)) CLIQUE_GOOGLE.forEach(function(k){ if (c[k] && !veio(k)) { delete c[k]; mudou = true; } });
+    if (mudou) gravarCliques(c);
+  }
+  function cliquesParaEnvio(){
+    var c = cliquesAceitos() ? lerCliquesGuardados() : {}, o = {};
+    CLIQUE_CHAVES.forEach(function(k){ if (c[k]) o[k] = c[k].v; });
+    if (c.fbclid) o.fbclid_ts = c.fbclid.t; // quando o fbclid foi visto: serve para montar o _fbc no servidor
+    return o;
+  }
+  capturarCliques();
+  document.addEventListener("ao:consentimento", function(ev){
+    if (ev.detail && ev.detail.estado === "granted") capturarCliques();
+  });
+
   // Teste dinâmico: a headline do topo muda conforme o ângulo do anúncio (utm_content, utm_term ou angulo).
   var ANGULOS = {
     dualidade: { h1: "Conhecer a técnica é uma coisa. <em>Compreender o raciocínio</em> é outra.", lead: "Três dias de imersão presencial em Full Face com o Dr. Ritchie, com prática em pacientes reais." },
@@ -1398,7 +1447,7 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
       experience: valor("experience"), fullFace: valor("fullFace"), difficulty: valor("difficulty"), revenue: valor("revenue"), attended: valor("attended"),
       instagram: valor("instagram"), registry: valor("registry")
     };
-    var corpo = { type: "lead", reference: referencia, cta: ctaAtual, tracking: rastreio, page: window.location.href, consent: true }, k;
+    var corpo = { type: "lead", reference: referencia, cta: ctaAtual, tracking: rastreio, click_ids: cliquesParaEnvio(), page: window.location.href, consent: true }, k;
     for (k in d) corpo[k] = d[k];
     enviando = true; enviar.disabled = true; rotuloEnviar.textContent = "Enviando…";
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
