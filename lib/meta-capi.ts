@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
  *
  * Envia Lead, Contact e LeadWhatsApp com os MESMOS event_id que o Pixel dispara no navegador
  * (`<ref>-lead`, `<ref>-contact`, `<ref>-leadwhatsapp`), para a Meta desduplicar.
+ * O PageView também sai pelo servidor (sendMetaPageView), com o mesmo event_id do Pixel (`pv-<hex>`), só com aceite e sem dado pessoal
+ * (IP, navegador, _fbp e _fbc).
  * Dados pessoais saem sempre com hash SHA-256 e normalizados. Nada aqui lança erro: falha do CAPI nunca derruba o formulário.
  *
  * Variáveis de ambiente:
@@ -131,5 +133,64 @@ export async function sendMetaLeadEvents(input: MetaLeadInput) {
     }
   } catch (error) {
     console.error('meta_capi_error', error instanceof Error ? error.name : 'unknown');
+  }
+}
+
+export const PAGEVIEW_ID_PATTERN = /^pv-[0-9a-f]{12}$/;
+
+export type MetaPageViewInput = {
+  eventId: string;
+  pageUrl: string;
+  headers: Headers;
+  now?: number; // ms; para testes
+};
+
+/** PageView sem dado pessoal: só IP, navegador e os identificadores _fbp/_fbc que já vêm no cabeçalho Cookie. */
+export function buildPageViewRequest(input: MetaPageViewInput) {
+  const now = input.now ?? Date.now();
+  const { headers } = input;
+  const fbp = cookie(headers, '_fbp');
+  const fbc = cookie(headers, '_fbc');
+  const ip = (headers.get('x-forwarded-for') || '').split(',')[0].trim() || headers.get('x-real-ip') || undefined;
+  const userData = Object.fromEntries(
+    Object.entries({
+      client_ip_address: ip,
+      client_user_agent: headers.get('user-agent') || undefined,
+      fbp: FBP_PATTERN.test(fbp) ? fbp : undefined,
+      fbc: FBC_PATTERN.test(fbc) ? fbc : undefined,
+    }).filter(([, v]) => v !== undefined),
+  );
+  return {
+    data: [{
+      event_name: 'PageView',
+      event_id: input.eventId,
+      event_time: Math.floor(now / 1000),
+      event_source_url: input.pageUrl || undefined,
+      action_source: 'website',
+      user_data: userData,
+      custom_data: { content_name: 'Além do Óbvio' },
+    }],
+  };
+}
+
+/** Envia o PageView. Nunca lança erro e nunca espera mais que TIMEOUT_MS. */
+export async function sendMetaPageView(input: MetaPageViewInput) {
+  const token = process.env.META_CAPI_TOKEN;
+  if (!token) return;
+  try {
+    const testCode = process.env.META_CAPI_TEST_EVENT_CODE;
+    const body = { ...buildPageViewRequest(input), access_token: token, ...(testCode ? { test_event_code: testCode } : {}) };
+    const response = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${META_PIXEL_ID}/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      console.error('meta_capi_pageview_failed', response.status, detail?.error?.code ?? '', detail?.error?.fbtrace_id ?? '');
+    }
+  } catch (error) {
+    console.error('meta_capi_pageview_error', error instanceof Error ? error.name : 'unknown');
   }
 }
