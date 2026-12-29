@@ -15,7 +15,9 @@ export const metadata: Metadata = {
  openGraph: { type: "website", locale: "pt_BR", title: "Além do Óbvio — Imersão com Dr. Ritchie", description: "A técnica você aprende. A visão você desenvolve. Três dias de imersão presencial em Full Face com o Dr. Ritchie." }
 };
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-5VDBC9VJ";
-const gtmSnippet = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
+// O GTM só carrega depois do "Aceitar" do banner (ao_consent no localStorage, gravado pela página estática /v2).
+// Sem aceite válido, nada de rastreamento carrega. Com aceite, o Consent Mode recebe "negado" por padrão e "concedido" em seguida.
+const gtmSnippet = `(function(w,d){try{var r=JSON.parse(w.localStorage.getItem('ao_consent')||'null');if(!r||r.v!=='granted'||!(r.ate>Date.now()))return;}catch(e){return;}w.dataLayer=w.dataLayer||[];function g(){w.dataLayer.push(arguments);}g('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});g('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(w,d,'script','dataLayer','${GTM_ID}');})(window,document);`;
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
  return (
   <html lang="pt-BR">
@@ -23,7 +25,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <Script id="gtm-init" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: gtmSnippet }} />
    </head>
    <body>
-    <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} /></noscript>
     {children}
    </body>
   </html>

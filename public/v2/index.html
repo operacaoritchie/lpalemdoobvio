@@ -1373,20 +1373,6 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
       address: { first_name: nome.shift() || "", last_name: nome.join(" "), city: d.city.toLowerCase(), country: "BR" }
     };
   }
-  /* Meta Pixel, Advanced Matching: valores em minúsculas e sem formatação; o Pixel faz o hash (SHA-256) sozinho.
-     O servidor (Conversions API) aplica a mesma normalização em app/api/alem-do-obvio/route.ts. */
-  function dadosPixel(d, idLead){
-    var nome = d.name.toLowerCase().replace(/[.,'’\-\d]/g, "").split(/\s+/).filter(Boolean);
-    return {
-      em: d.email.toLowerCase().replace(/\s+/g, ""),
-      ph: d.whatsapp,
-      fn: nome.shift() || "",
-      ln: nome.join(" "),
-      ct: d.city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, ""),
-      country: "br",
-      external_id: idLead
-    };
-  }
   function validar(){
     var f = [], aceite = document.getElementById("f-aceite");
     if (valor("name").split(/\s+/).filter(Boolean).length < 2) f.push([form.elements.name, "Escreva nome e sobrenome."]);
@@ -1483,11 +1469,13 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
           camada("click_whatsapp", { cta: cta, reference: ref, lead_event_id: ref + "-lead", lead: blocoLead(d), user_data: usuario });
         }
         try {
-          // Advanced Matching com os dados do envio. A Meta documenta esses dados no init; se ela ignorar este segundo init,
-          // os mesmos dados seguem pelo servidor (Conversions API), que reaproveita os eventIDs abaixo.
-          window.fbq("init", PIXEL_ID, dadosPixel(d, idLead));
-          window.fbq("track", "Lead", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-lead" });
-          window.fbq("track", "Contact", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-contact" });
+          // Sem segundo fbq("init"): a Meta só trata Advanced Matching manual no init do código base, e um init repetido é ignorado.
+          // Os dados do lead (com hash) seguem pelo servidor (Conversions API), que reaproveita os eventIDs abaixo.
+          // Lead e Contact só com o envio confirmado (2xx), igual ao click_whatsapp e à API de Conversões: com erro o formulário não vira conversão.
+          if (res.ok) {
+            window.fbq("track", "Lead", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-lead" });
+            window.fbq("track", "Contact", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-contact" });
+          }
           var lw = { content_name: "Além do Óbvio", cta: cta, reference: ref }; for (var kk in rastreio) lw[kk] = rastreio[kk];
           window.fbq("trackCustom", "LeadWhatsApp", lw, { eventID: ref + "-leadwhatsapp" });
         } catch (e) {}
