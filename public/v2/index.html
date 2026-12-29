@@ -1471,8 +1471,11 @@ fieldset.campo{border:0;padding:0;margin:0 0 22px}
         try {
           // Sem segundo fbq("init"): a Meta só trata Advanced Matching manual no init do código base, e um init repetido é ignorado.
           // Os dados do lead (com hash) seguem pelo servidor (Conversions API), que reaproveita os eventIDs abaixo.
-          window.fbq("track", "Lead", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-lead" });
-          window.fbq("track", "Contact", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-contact" });
+          // Lead e Contact só com o envio confirmado (2xx), igual ao click_whatsapp e à API de Conversões: com erro o formulário não vira conversão.
+          if (res.ok) {
+            window.fbq("track", "Lead", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-lead" });
+            window.fbq("track", "Contact", { content_name: "Além do Óbvio", cta: cta }, { eventID: ref + "-contact" });
+          }
           var lw = { content_name: "Além do Óbvio", cta: cta, reference: ref }; for (var kk in rastreio) lw[kk] = rastreio[kk];
           window.fbq("trackCustom", "LeadWhatsApp", lw, { eventID: ref + "-leadwhatsapp" });
         } catch (e) {}
